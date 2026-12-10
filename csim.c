@@ -58,8 +58,59 @@ static void usage(const char *prog)
  */
 static void access_cache(uint64_t addr)
 {
-    (void)addr;
-    (void)tick;
+    uint64_t block_addr = b == 64 ? 0 : addr >> b;
+    uint64_t set_index = 0;
+    uint64_t tag;
+    size_t first;
+    int i;
+    int hit_line = -1;
+    int empty_line = -1;
+    int victim = 0;
+
+    if (s > 0)
+        set_index = block_addr & (((uint64_t)1 << s) - 1);
+    tag = block_addr >> s;
+    first = (size_t)set_index * (size_t)E;
+
+    for (i = 0; i < E; i++) {
+        line_t *line = &cache[first + (size_t)i];
+
+        if (!line->valid) {
+            if (empty_line < 0)
+                empty_line = i;
+        } else if (line->tag == tag) {
+            hit_line = i;
+            break;
+        }
+    }
+
+    if (hit_line >= 0) {
+        hits++;
+        cache[first + (size_t)hit_line].last_used = ++tick;
+        if (verbose)
+            printf(" hit");
+        return;
+    }
+
+    misses++;
+    if (empty_line >= 0) {
+        victim = empty_line;
+        if (verbose)
+            printf(" miss");
+    } else {
+        for (i = 1; i < E; i++) {
+            if (cache[first + (size_t)i].last_used <
+                cache[first + (size_t)victim].last_used)
+                victim = i;
+        }
+        evictions++;
+        if (verbose)
+            printf(" miss eviction");
+    }
+
+    cache[first + (size_t)victim].valid = 1;
+    cache[first + (size_t)victim].tag = tag;
+    cache[first + (size_t)victim].last_used = ++tick;
 }
 
 /* replay - run every data access in the trace through the cache */
