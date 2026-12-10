@@ -104,6 +104,20 @@ void transpose_submit(int M, int N, int A[N][M], int B[M][N])
         return;
     }
 
+    if (M == 61 && N == 67) {
+        for (i = 0; i < N; i += 16) {
+            for (j = 0; j < M; j += 16) {
+                for (k = j; k < M && k < j + 16; k++) {
+                    for (ii = i; ii < N && ii < i + 16; ii++) {
+                        a0 = A[ii][k];
+                        B[k][ii] = a0;
+                    }
+                }
+            }
+        }
+        return;
+    }
+
     for (i = 0; i < N; i += 16) {
         for (j = 0; j < M; j += 16) {
             for (ii = i; ii < N && ii < i + 16; ii++) {
