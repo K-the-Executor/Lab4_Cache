@@ -22,7 +22,7 @@ int is_transpose(int M, int N, int A[N][M], int B[M][N]);
 char transpose_submit_desc[] = "Transpose submission";
 void transpose_submit(int M, int N, int A[N][M], int B[M][N])
 {
-        int i, j, ii, k;
+    int i, j, ii, k;
     int a0, a1, a2, a3, a4, a5, a6, a7;
     int b0, b1, b2, b3;
 
